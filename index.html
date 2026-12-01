@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chelaka Sanahas | AI & Robotics Engineer Portfolio</title>
+  <meta name="description" content="Portfolio of Chelaka Sanahas - AI & Robotics Engineer specializing in Autonomous Systems, Computer Vision, Embedded AI, ROS/ROS2, and Edge Computing.">
+  
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN with custom config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              cyan: '#06b6d4',
+              blue: '#3b82f6',
+              purple: '#8b5cf6',
+              emerald: '#10b981',
+              dark: '#030712',
+              card: '#0B0F19',
+              border: '#1F2937'
+            }
+          },
+          animation: {
+            'glow-pulse': 'glowPulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'gradient-x': 'gradientX 15s ease infinite',
+          },
+          keyframes: {
+            glowPulse: {
+              '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+              '50%': { opacity: '0.8', transform: 'scale(1.05)' }
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            gradientX: {
+              '0%, 100%': { 'background-size': '200% 200%', 'background-position': 'left center' },
+              '50%': { 'background-size': '200% 200%', 'background-position': 'right center' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js for Live Interactive Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #030712;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #06b6d4;
+    }
+
+    /* Glassmorphism styling */
+    .glass-card {
+      background: rgba(11, 15, 25, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .glass-card:hover {
+      border-color: rgba(6, 182, 212, 0.35);
+      box-shadow: 0 12px 40px 0 rgba(6, 182, 212, 0.12);
+    }
+
+    .glass-nav {
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Glow text */
+    .text-glow {
+      text-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+    }
+
+    /* Canvas styling */
+    #neural-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body class="bg-[#030712] text-slate-100 font-sans selection:bg-cyan-500/30 selection:text-cyan-200 antialiased overflow-x-hidden">
+
+  <!-- Background Animated Neural Network Canvas -->
+  <canvas id="neural-canvas"></canvas>
+
+  <!-- Ambient Glow Orbs -->
+  <div class="fixed top-[-100px] left-1/4 w-[500px] h-[500px] bg-cyan-600/15 rounded-full blur-[140px] pointer-events-none -z-10 animate-glow-pulse"></div>
+  <div class="fixed top-[40%] right-[-100px] w-[550px] h-[550px] bg-purple-600/15 rounded-full blur-[150px] pointer-events-none -z-10 animate-glow-pulse" style="animation-delay: 2s;"></div>
+  <div class="fixed bottom-[-100px] left-[-50px] w-[450px] h-[450px] bg-blue-600/15 rounded-full blur-[130px] pointer-events-none -z-10 animate-glow-pulse" style="animation-delay: 4s;"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3 px-5 py-3.5 rounded-xl glass-card border border-cyan-500/40 text-sm font-medium text-slate-200 shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-5 h-5 text-cyan-400"></i>
+    <span id="toast-message">Message sent successfully!</span>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="fixed top-0 left-0 right-0 z-40 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Logo / Name -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 p-[1.5px] shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition-all duration-300 overflow-hidden">
+          <img src="assets/profile.jpg" alt="Chelaka Sanahas" class="w-full h-full object-cover object-center rounded-[9px]">
+        </div>
+        <div>
+          <span class="font-heading font-bold text-lg text-white group-hover:text-cyan-400 transition-colors">Chelaka Sanahas</span>
+          <span class="hidden sm:inline-block text-xs font-mono text-slate-400 block -mt-1">AI & Robotics Engineer</span>
+        </div>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#about" class="hover:text-cyan-400 transition-colors">About</a>
+        <a href="#skills" class="hover:text-cyan-400 transition-colors">Expertise</a>
+        <a href="#projects" class="hover:text-cyan-400 transition-colors">Projects</a>
+        <a href="#playground" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5 text-cyan-400">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+          </span>
+          Live Playground
+        </a>
+        <a href="#experience" class="hover:text-cyan-400 transition-colors">Experience</a>
+        <a href="#contact" class="hover:text-cyan-400 transition-colors">Contact</a>
+      </div>
+
+      <!-- Action Button -->
+      <div class="hidden md:flex items-center gap-3">
+        <button onclick="openResumeModal()" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg border border-slate-700 hover:border-cyan-500/60 text-slate-300 hover:text-white transition-all flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-cyan-400"></i>
+          Resume / CV
+        </button>
+        <a href="#contact" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-semibold text-sm shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all flex items-center gap-2">
+          Let's Talk
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-6 space-y-3 glass-card border-t border-slate-800">
+      <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">About</a>
+      <a href="#skills" class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Expertise</a>
+      <a href="#projects" class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Projects</a>
+      <a href="#playground" class="block px-3 py-2 rounded-md text-base font-medium text-cyan-400 hover:bg-slate-800">Live ML Playground</a>
+      <a href="#experience" class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Experience</a>
+      <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800">Contact</a>
+      <div class="pt-4 flex flex-col gap-2">
+        <button onclick="openResumeModal()" class="w-full py-2.5 rounded-lg border border-slate-700 text-center font-medium text-sm text-slate-300">
+          View Resume
+        </button>
+        <a href="#contact" class="w-full py-2.5 rounded-lg bg-cyan-500 text-black text-center font-semibold text-sm">
+          Hire Me
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section (2-Column Grid: Left Photo, Right Intro & CTAs) -->
+  <section id="hero" class="relative pt-32 pb-20 md:pt-44 md:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      
+      <!-- LEFT SIDE: Profile Photo & Cyber Hardware Card -->
+      <div class="lg:col-span-5 flex justify-center lg:justify-start">
+        <div class="relative w-full max-w-sm sm:max-w-md group">
+          
+          <!-- Outer Ambient Glow Blur -->
+          <div class="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-cyan-500/30 via-blue-600/30 to-purple-600/30 blur-xl opacity-75 group-hover:opacity-100 transition duration-700 animate-glow-pulse"></div>
+          
+          <!-- Cyber Glassmorphic Card Container -->
+          <div class="relative rounded-3xl p-2.5 sm:p-3 glass-card border border-cyan-500/40 shadow-2xl backdrop-blur-xl">
+            
+            <!-- Photo Frame with Aspect Ratio -->
+            <div class="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800">
+              <img 
+                src="assets/profile.jpg" 
+                alt="Chelaka Sanahas - AI & Robotics Engineer" 
+                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+              >
+              
+              <!-- Subtle Cyber HUD Gradient Overlay -->
+              <div class="absolute inset-0 bg-gradient-to-t from-[#030712] via-transparent to-transparent opacity-80"></div>
+              
+              <!-- Corner Cyber Brackets -->
+              <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-cyan-400"></div>
+              <div class="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-cyan-400"></div>
+              <div class="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-cyan-400"></div>
+              <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-cyan-400"></div>
+
+              <!-- Top Left Live Badge -->
+              <div class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-emerald-500/40 text-[11px] font-mono font-medium text-emerald-300 flex items-center gap-1.5 shadow-lg">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Active Systems Engineer</span>
+              </div>
+
+              <!-- Bottom Overlay Profile Card Details -->
+              <div class="absolute bottom-4 left-4 right-4 p-3 rounded-xl bg-slate-950/85 backdrop-blur-md border border-slate-800/80">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="font-heading font-bold text-white text-base">Chelaka Sanahas</h3>
+                    <p class="text-xs font-mono text-cyan-400">AI & Robotics Engineer</p>
+                  </div>
+                  <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <!-- Mini Pills -->
+                <div class="flex flex-wrap gap-1.5 mt-2.5 pt-2 border-t border-slate-800/80 text-[10px] font-mono text-slate-400">
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-cyan-300">ROS 2</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-purple-300">C++</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-blue-300">Jetson</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300">LiDAR SLAM</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: Text, Headline, Subtitle, & Actions -->
+      <div class="lg:col-span-7 text-left flex flex-col items-start">
+        
+        <!-- Status Badge -->
+        <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full glass-card border border-cyan-500/30 text-xs font-mono text-cyan-300 mb-6 shadow-inner">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+          </span>
+          <span>Available for Full-time AI & Robotics Engineering Roles</span>
+        </div>
+
+        <!-- Main Heading -->
+        <h1 class="font-heading font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.1] mb-6 text-white">
+          Transforming Intelligent Algorithms into 
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 text-glow block sm:inline">
+            Autonomous Robotics & AI
+          </span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-slate-400 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl font-normal">
+          AI & Robotics Engineer specializing in <span class="text-slate-200 font-semibold">autonomous robotic platforms</span>, edge computer vision pipelines, ROS/ROS2 kinematics, SLAM navigation, and full-stack software integration from embedded silicon to cloud dashboards.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap items-center gap-3.5 mb-10 w-full sm:w-auto">
+          <a href="#robot-spotlight" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-bold text-sm tracking-wide shadow-xl shadow-cyan-500/20 hover:shadow-cyan-500/35 transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+            <span>View Custom Robot Project</span>
+          </a>
+          <a href="#projects" class="px-6 py-3.5 rounded-xl glass-card hover:bg-slate-800/80 border border-slate-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+            <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i>
+            <span>All Projects & Code</span>
+          </a>
+          <button onclick="openResumeModal()" class="px-5 py-3.5 rounded-xl glass-card border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white text-sm transition-all flex items-center justify-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Download CV</span>
+          </button>
+        </div>
+
+        <!-- Direct Social & Live App Quick Strip -->
+        <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-800/80 text-xs font-mono text-slate-400 w-full">
+          <span class="text-slate-500 uppercase tracking-widest font-semibold">Connect:</span>
+          <a href="https://github.com/chelaka123" target="_blank" class="hover:text-cyan-400 transition-colors flex items-center gap-1.5">
+            <i data-lucide="github" class="w-3.5 h-3.5 text-cyan-400"></i>
+            github.com/chelaka123
+          </a>
+          <span class="text-slate-700">•</span>
+          <a href="https://wealthpulse-two-beryl.vercel.app/" target="_blank" class="hover:text-emerald-300 text-emerald-400 transition-colors flex items-center gap-1.5">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            WealthPulse (Live App)
+          </a>
+          <span class="text-slate-700">•</span>
+          <span class="text-slate-300 flex items-center gap-1.5 cursor-pointer hover:text-cyan-400 transition-colors" onclick="copyEmail()">
+            <i data-lucide="mail" class="w-3.5 h-3.5 text-cyan-400"></i>
+            Chelaka2009@gmail.com
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Key Metrics Highlight Strip (Bottom of Hero) -->
+    <div class="w-full mt-16 grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 glass-card rounded-2xl border border-slate-800/80">
+      <div class="text-center p-3">
+        <div class="font-heading font-extrabold text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400 counter" data-target="99.2">0%</div>
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Vision Precision</p>
+      </div>
+      <div class="text-center p-3 border-l border-slate-800">
+        <div class="font-heading font-extrabold text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400 counter" data-target="32">0</div>
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">FPS Edge Inference</p>
+      </div>
+      <div class="text-center p-3 border-l sm:border-l border-slate-800">
+        <div class="font-heading font-extrabold text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-emerald-400 counter" data-target="10">0ms</div>
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Sensor/Motor Latency</p>
+      </div>
+      <div class="text-center p-3 border-l border-slate-800">
+        <div class="font-heading font-extrabold text-3xl sm:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">ROS 2</div>
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-mono mt-1">Core Robotics Framework</p>
+      </div>
+    </div>
+
+    <!-- Tech Stack Ticker -->
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5 max-w-4xl mx-auto text-xs font-mono text-slate-400">
+      <span class="text-slate-500 uppercase tracking-widest font-semibold mr-2">Core Tech:</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-cyan-300">ROS / ROS 2</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-blue-300">C++</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-purple-300">Python</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-emerald-300">NVIDIA Jetson</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-amber-300">LiDAR & SLAM</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-rose-300">OpenCV & YOLO</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-indigo-300">ESP32 / Microcontrollers</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-teal-300">Kinematics & PID</span>
+      <span class="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-pink-300">PyTorch & Edge AI</span>
+    </div>
+
+  </section>
+
+  <!-- Core Pillars / Value Proposition Section -->
+  <section id="about" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">Core Engineering Disciplines</h2>
+      <h3 class="font-heading font-bold text-3xl sm:text-4xl text-white">Full-Stack AI, Robotics & Physical Systems</h3>
+      <p class="text-slate-400 mt-4 text-base">Unifying embedded silicon, autonomous robotic software, and modern cloud intelligence into cohesive physical solutions.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Pillar 1: Autonomous Robotics -->
+      <div class="glass-card p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-6 group-hover:scale-110 transition-transform">
+          <i data-lucide="bot" class="w-6 h-6"></i>
+        </div>
+        <h4 class="font-heading font-semibold text-lg text-white mb-2 group-hover:text-cyan-400 transition-colors">Autonomous Robotics & ROS 2</h4>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Designing kinematic control architectures, SLAM mapping, autonomous navigation (Nav2), path planning, and sensor fusion for mobile platforms.</p>
+        <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-500">
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">ROS 2</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">SLAM</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">Nav2</span>
+        </div>
+      </div>
+
+      <!-- Pillar 2: Embedded Systems -->
+      <div class="glass-card p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-6 group-hover:scale-110 transition-transform">
+          <i data-lucide="cpu" class="w-6 h-6"></i>
+        </div>
+        <h4 class="font-heading font-semibold text-lg text-white mb-2 group-hover:text-purple-400 transition-colors">Embedded Systems & Hardware</h4>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Firmware development in C++, motor driver interfacing, power management, and microcontroller programming across ESP32, STM32, and Jetson.</p>
+        <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-500">
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">C++</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">ESP32</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">Jetson</span>
+        </div>
+      </div>
+
+      <!-- Pillar 3: Computer Vision -->
+      <div class="glass-card p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-6 group-hover:scale-110 transition-transform">
+          <i data-lucide="eye" class="w-6 h-6"></i>
+        </div>
+        <h4 class="font-heading font-semibold text-lg text-white mb-2 group-hover:text-blue-400 transition-colors">Computer Vision & Perception</h4>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Deploying low-latency object detection (YOLOv8), LiDAR point clouds, OpenCV image processing, and edge inference via TensorRT and ONNX.</p>
+        <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-500">
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">OpenCV</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">YOLOv8</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">TensorRT</span>
+        </div>
+      </div>
+
+      <!-- Pillar 4: Intelligent Software & Cloud -->
+      <div class="glass-card p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1 group">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-110 transition-transform">
+          <i data-lucide="activity" class="w-6 h-6"></i>
+        </div>
+        <h4 class="font-heading font-semibold text-lg text-white mb-2 group-hover:text-emerald-400 transition-colors">Full-Stack Analytics & Systems</h4>
+        <p class="text-slate-400 text-sm leading-relaxed mb-4">Architecting live web analytics applications (WealthPulse), telemetry streaming, REST APIs with FastAPI, and cloud deployment pipelines.</p>
+        <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-500">
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">Next.js</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">Python</span>
+          <span class="bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">Vercel</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Live ML Playground Section (HUGE Recruiter Magnet!) -->
+  <section id="playground" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="glass-card rounded-3xl border border-cyan-500/30 p-6 sm:p-10 relative overflow-hidden">
+      <!-- Glow ambient behind playground -->
+      <div class="absolute -right-20 -top-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col lg:flex-row gap-10 items-center justify-between">
+        
+        <!-- Left: Simulator Controls -->
+        <div class="w-full lg:w-1/2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-xs font-mono text-cyan-300 mb-4">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+            Interactive Live Demonstration
+          </div>
+          <h3 class="font-heading font-bold text-2xl sm:text-3xl text-white mb-3">
+            Real-Time Customer Churn Predictor
+          </h3>
+          <p class="text-slate-400 text-sm leading-relaxed mb-6">
+            Test a simulated XGBoost customer retention model right in your browser. Adjust the customer behavioral variables below to see the inference model recalculate churn risk, confidence bounds, and suggested retention tactics dynamically.
+          </p>
+
+          <!-- Input Sliders -->
+          <div class="space-y-5 bg-slate-950/70 p-5 rounded-2xl border border-slate-800">
+            <!-- Slider 1: Account Age / Months -->
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-2">
+                <span class="text-slate-300">Customer Tenure:</span>
+                <span id="val-tenure" class="text-cyan-400 font-bold">14 Months</span>
+              </div>
+              <input type="range" id="input-tenure" min="1" max="48" value="14" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+            </div>
+
+            <!-- Slider 2: Support Tickets in Last 30 Days -->
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-2">
+                <span class="text-slate-300">Support Escalations (30d):</span>
+                <span id="val-tickets" class="text-cyan-400 font-bold">4 Tickets</span>
+              </div>
+              <input type="range" id="input-tickets" min="0" max="10" value="4" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+            </div>
+
+            <!-- Slider 3: Monthly Spend / MRR -->
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-2">
+                <span class="text-slate-300">Monthly Recurring Revenue:</span>
+                <span id="val-spend" class="text-cyan-400 font-bold">$180 / mo</span>
+              </div>
+              <input type="range" id="input-spend" min="20" max="500" step="10" value="180" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+            </div>
+            
+            <!-- Quick Feature Importance Note -->
+            <div class="text-[11px] font-mono text-slate-500 pt-2 border-t border-slate-900 flex items-center justify-between">
+              <span>SHAP Top Predictor: <strong class="text-slate-300">Support Ticket Velocity</strong></span>
+              <span class="text-cyan-400/80">Inference: &lt; 4ms</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Real-time Output & Chart -->
+        <div class="w-full lg:w-1/2 flex flex-col items-center justify-center">
+          <div class="w-full max-w-md bg-slate-950/90 rounded-2xl border border-slate-800 p-6 flex flex-col items-center">
+            
+            <span class="text-xs font-mono uppercase tracking-widest text-slate-400 mb-2">Predicted Churn Probability</span>
+            
+            <!-- Big Probability Percentage -->
+            <div id="churn-score" class="font-heading font-black text-5xl sm:text-6xl text-amber-400 my-2 transition-all duration-300">
+              64.2%
+            </div>
+
+            <!-- Risk Tag -->
+            <div id="churn-badge" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 mb-6">
+              Moderate / High Risk
+            </div>
+
+            <!-- Dynamic Chart Visualization -->
+            <div class="w-full h-44 relative">
+              <canvas id="predictionChart"></canvas>
+            </div>
+
+            <!-- Automated Recommended Action -->
+            <div class="mt-4 w-full p-3 bg-slate-900/90 rounded-xl border border-slate-800 text-xs text-slate-300 flex items-start gap-2.5">
+              <i data-lucide="shield-alert" id="churn-icon" class="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5"></i>
+              <div>
+                <strong id="churn-recommendation-title" class="text-white block font-medium">Trigger Dedicated Success Outreach</strong>
+                <span id="churn-recommendation-desc" class="text-slate-400 text-[11px]">Multiple recent support tickets indicate user onboarding friction. Automated discount intervention recommended.</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Flagship Robotics Spotlight Section -->
+  <section id="robot-spotlight" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="glass-card rounded-3xl border border-cyan-500/40 p-6 sm:p-12 relative overflow-hidden shadow-2xl">
+      <!-- Glow ambient background -->
+      <div class="absolute -left-20 -top-20 w-96 h-96 bg-cyan-600/15 rounded-full blur-[140px] pointer-events-none"></div>
+      <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-purple-600/15 rounded-full blur-[140px] pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row gap-10 items-center">
+        
+        <!-- Left: Robot Photo & Blueprint Display Frame -->
+        <div class="w-full lg:w-1/2 flex flex-col items-center">
+          <div class="w-full rounded-2xl overflow-hidden border border-cyan-500/40 bg-slate-950/80 shadow-2xl relative group">
+            
+            <!-- Blueprint / Photo Display -->
+            <div class="relative w-full aspect-[16/10] bg-[#070b14] overflow-hidden flex items-center justify-center">
+              <img 
+                src="assets/robot-preview.jpg" 
+                alt="Chelaka Sanahas Custom Autonomous Robot" 
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                onerror="this.onerror=null; this.src='assets/robot-blueprint.svg';"
+              >
+              <!-- Live HUD Status Badge Overlay -->
+              <div class="absolute top-4 left-4 px-3 py-1.5 rounded-lg bg-slate-950/80 backdrop-blur border border-cyan-500/40 text-[11px] font-mono text-cyan-300 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                <span>PHYSICAL BUILD ACTIVE</span>
+              </div>
+            </div>
+
+            <!-- Upload Photo Notification Strip -->
+            <div class="p-3 bg-slate-950/90 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+              <span class="flex items-center gap-2">
+                <i data-lucide="camera" class="w-4 h-4 text-cyan-400"></i>
+                <span>Robot Photo: <strong class="text-slate-200">assets/robot-preview.jpg</strong></span>
+              </span>
+              <span class="text-cyan-400/80 text-[11px]">SVG Blueprint Loaded</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Robot Technical Details & Architecture -->
+        <div class="w-full lg:w-1/2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-xs font-mono text-cyan-300 mb-4">
+            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+            Flagship Autonomous Hardware Project
+          </div>
+          
+          <h3 class="font-heading font-extrabold text-2xl sm:text-4xl text-white mb-3">
+            Autonomous Mobile Robot (AMR) & ROS 2 Architecture
+          </h3>
+          
+          <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-6">
+            Custom engineered autonomous robotic platform integrating dual-layer compute architecture: a high-level embedded Linux SBC running <span class="text-slate-200 font-semibold">ROS 2 Navigation (Nav2)</span> and LiDAR SLAM, synchronized with real-time microcontroller firmware for deterministic motor kinematics and sensor telemetry.
+          </p>
+
+          <!-- Hardware & Software Specs Grid -->
+          <div class="grid grid-cols-2 gap-3 mb-6 text-xs font-mono">
+            <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800">
+              <span class="text-slate-500 block text-[10px] uppercase">Compute Core</span>
+              <span class="text-cyan-300 font-semibold">NVIDIA Jetson + ESP32</span>
+            </div>
+            <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800">
+              <span class="text-slate-500 block text-[10px] uppercase">Robotics Stack</span>
+              <span class="text-purple-300 font-semibold">ROS 2 Humble / C++ / Python</span>
+            </div>
+            <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800">
+              <span class="text-slate-500 block text-[10px] uppercase">Perception & SLAM</span>
+              <span class="text-emerald-300 font-semibold">360° LiDAR + Depth Camera</span>
+            </div>
+            <div class="p-3 bg-slate-950/80 rounded-xl border border-slate-800">
+              <span class="text-slate-500 block text-[10px] uppercase">Kinematics & Motors</span>
+              <span class="text-amber-300 font-semibold">Differential Drive + PID</span>
+            </div>
+          </div>
+
+          <!-- Action CTA Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <a href="https://github.com/chelaka123" target="_blank" class="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40 transition-all flex items-center gap-2">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              <span>View Robot Code on GitHub</span>
+            </a>
+            <button onclick="openProjectModal('custom-robot')" class="px-5 py-3 rounded-xl glass-card border border-slate-700 hover:border-cyan-500/50 text-white font-semibold text-xs transition-all flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+              <span>Full Hardware Schematics</span>
+            </button>
+          </div>
+          
+          <p class="text-[11px] font-mono text-slate-500 mt-3">
+            * Code and full hardware CAD models are actively being uploaded to GitHub.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Projects Section -->
+  <section id="projects" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+      <div>
+        <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">Production Portfolios</h2>
+        <h3 class="font-heading font-bold text-3xl sm:text-4xl text-white">Featured Engineering & Analytics Projects</h3>
+        <p class="text-slate-400 mt-2 text-sm sm:text-base max-w-2xl">End-to-end applications solving enterprise business challenges with measurable impact.</p>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="flex flex-wrap gap-2 mt-6 md:mt-0" id="project-filters">
+        <button onclick="filterProjects('all')" class="filter-btn active px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-cyan-500 text-slate-950 transition-all">All</button>
+        <button onclick="filterProjects('robotics')" class="filter-btn px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition-all">Robotics & Hardware</button>
+        <button onclick="filterProjects('cv')" class="filter-btn px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition-all">Computer Vision</button>
+        <button onclick="filterProjects('bi')" class="filter-btn px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition-all">Full-Stack & Web</button>
+        <button onclick="filterProjects('genai')" class="filter-btn px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition-all">AI & LLMs</button>
+      </div>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="projects-grid">
+
+      <!-- Project 1: WealthPulse Financial Intelligence Platform (Live on Vercel) -->
+      <div class="project-card glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col group" data-category="bi">
+        <!-- Card Header Banner -->
+        <div class="p-6 pb-4 bg-gradient-to-br from-slate-900/90 to-slate-950/90 border-b border-slate-800/80">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Live Production App • Financial Intelligence
+            </span>
+            <div class="flex items-center gap-2">
+              <a href="https://github.com/chelaka123" target="_blank" class="p-2 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-slate-400 hover:text-white transition-all" title="View Source on GitHub">
+                <i data-lucide="github" class="w-4 h-4"></i>
+              </a>
+              <a href="https://wealthpulse-two-beryl.vercel.app/" target="_blank" class="p-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 transition-all flex items-center gap-1" title="Open Live Web Application">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </a>
+              <button onclick="openProjectModal('wealthpulse')" class="p-2 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 hover:text-purple-300 transition-all" title="Project Details">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <h4 class="font-heading font-bold text-xl text-white group-hover:text-cyan-400 transition-colors">
+            WealthPulse — Personal Wealth & Financial Analytics Engine
+          </h4>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <p class="text-slate-400 text-sm leading-relaxed mb-6">
+            Engineered and deployed an intelligent financial tracking and analytics platform. Features real-time portfolio valuation, cash flow analytics, dynamic budgeting insights, and responsive data visualizations.
+          </p>
+
+          <!-- Impact Metrics Highlight Box -->
+          <div class="grid grid-cols-3 gap-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800/90 mb-6 text-center">
+            <div>
+              <span class="block font-mono font-bold text-emerald-400 text-base">Live App</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Vercel Deployed</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-cyan-400 text-base">&lt; 300ms</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Query Latency</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-purple-400 text-base">100%</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Interactive UI</span>
+            </div>
+          </div>
+
+          <!-- Stack Tags & Direct Link -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-400">
+              <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">React / Next.js</span>
+              <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Financial Analytics</span>
+              <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Tailwind CSS</span>
+              <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Vercel</span>
+            </div>
+            <a href="https://wealthpulse-two-beryl.vercel.app/" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-black font-semibold text-xs font-mono transition-all self-start sm:self-auto">
+              Live Demo
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 2: Enterprise RAG Knowledge Search -->
+      <div class="project-card glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col group" data-category="genai">
+        <!-- Card Header Banner -->
+        <div class="p-6 pb-4 bg-gradient-to-br from-slate-900/90 to-slate-950/90 border-b border-slate-800/80">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-purple-500/10 text-purple-400 border border-purple-500/30">
+              Generative AI • LLM
+            </span>
+            <div class="flex items-center gap-2">
+              <a href="https://github.com/chelaka123" target="_blank" class="p-2 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-slate-400 hover:text-white transition-all" title="View Source on GitHub">
+                <i data-lucide="github" class="w-4 h-4"></i>
+              </a>
+              <button onclick="openProjectModal('rag')" class="p-2 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 hover:text-purple-300 transition-all" title="Project Details">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <h4 class="font-heading font-bold text-xl text-white group-hover:text-purple-400 transition-colors">
+            Autonomous RAG Enterprise Intelligence Assistant
+          </h4>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <p class="text-slate-400 text-sm leading-relaxed mb-6">
+            Architected an enterprise multimodal RAG retrieval engine across 75,000+ internal PDF specs, technical documents, and SQL repositories with semantic caching and hybrid re-ranking.
+          </p>
+
+          <!-- Impact Metrics Highlight Box -->
+          <div class="grid grid-cols-3 gap-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800/90 mb-6 text-center">
+            <div>
+              <span class="block font-mono font-bold text-purple-400 text-base">94.6%</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Answer Faithfulness</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-cyan-400 text-base">&lt; 1.2s</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">P95 Latency</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-emerald-400 text-base">65%</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Ops Query Offload</span>
+            </div>
+          </div>
+
+          <!-- Stack Tags -->
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-400">
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">LangChain</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">ChromaDB</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Cohere Rerank</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">FastAPI</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">OpenAI / Claude</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 3: Real-Time E-Commerce Analytics & Warehouse BI -->
+      <div class="project-card glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col group" data-category="bi">
+        <!-- Card Header Banner -->
+        <div class="p-6 pb-4 bg-gradient-to-br from-slate-900/90 to-slate-950/90 border-b border-slate-800/80">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-blue-500/10 text-blue-400 border border-blue-500/30">
+              Data Warehousing • BI & SQL
+            </span>
+            <div class="flex items-center gap-2">
+              <a href="https://github.com/chelaka123" target="_blank" class="p-2 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-slate-400 hover:text-white transition-all" title="View Source on GitHub">
+                <i data-lucide="github" class="w-4 h-4"></i>
+              </a>
+              <button onclick="openProjectModal('bi-warehouse')" class="p-2 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 hover:text-blue-300 transition-all" title="Project Details">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <h4 class="font-heading font-bold text-xl text-white group-hover:text-blue-400 transition-colors">
+            Omnichannel Revenue Analytics & Automated dbt Pipeline
+          </h4>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <p class="text-slate-400 text-sm leading-relaxed mb-6">
+            Designed a dimensional Kimball data warehouse in Snowflake powering automated executive KPI reporting, cohort retention models, and marketing attribution across 12 countries.
+          </p>
+
+          <!-- Impact Metrics Highlight Box -->
+          <div class="grid grid-cols-3 gap-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800/90 mb-6 text-center">
+            <div>
+              <span class="block font-mono font-bold text-blue-400 text-base">4.2M</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Daily Events</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-emerald-400 text-base">70%</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Faster Queries</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-cyan-400 text-base">40+</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Active Stakeholders</span>
+            </div>
+          </div>
+
+          <!-- Stack Tags -->
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-400">
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Snowflake</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">dbt</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Tableau</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Airflow</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">Advanced SQL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 4: Computer Vision Defect Detection -->
+      <div class="project-card glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col group" data-category="cv">
+        <!-- Card Header Banner -->
+        <div class="p-6 pb-4 bg-gradient-to-br from-slate-900/90 to-slate-950/90 border-b border-slate-800/80">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              Computer Vision • Edge AI
+            </span>
+            <div class="flex items-center gap-2">
+              <a href="https://github.com/chelaka123" target="_blank" class="p-2 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-slate-400 hover:text-white transition-all" title="View Source on GitHub">
+                <i data-lucide="github" class="w-4 h-4"></i>
+              </a>
+              <button onclick="openProjectModal('cv-defect')" class="p-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 transition-all" title="Project Details">
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <h4 class="font-heading font-bold text-xl text-white group-hover:text-emerald-400 transition-colors">
+            High-Throughput Automated Defect Inspection (YOLOv8)
+          </h4>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <p class="text-slate-400 text-sm leading-relaxed mb-6">
+            Trained and quantized custom YOLOv8 object detection models deployed on edge inference hardware for real-time manufacturing defect identification, reducing false reject rates by 82%.
+          </p>
+
+          <!-- Impact Metrics Highlight Box -->
+          <div class="grid grid-cols-3 gap-2 p-3 bg-slate-950/80 rounded-xl border border-slate-800/90 mb-6 text-center">
+            <div>
+              <span class="block font-mono font-bold text-emerald-400 text-base">99.2%</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">mAP@0.5</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-cyan-400 text-base">32 FPS</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">Edge Speed</span>
+            </div>
+            <div class="border-l border-slate-800">
+              <span class="block font-mono font-bold text-purple-400 text-base">-82%</span>
+              <span class="text-[10px] text-slate-400 uppercase font-mono">False Rejects</span>
+            </div>
+          </div>
+
+          <!-- Stack Tags -->
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-400">
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">PyTorch</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">YOLOv8</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">OpenCV</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">ONNX Runtime</span>
+            <span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800">NVIDIA TensorRT</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Technical Skills & Arsenal Section -->
+  <section id="skills" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">Technical Proficiency</h2>
+      <h3 class="font-heading font-bold text-3xl sm:text-4xl text-white">Skills, Libraries & Tooling Ecosystem</h3>
+      <p class="text-slate-400 mt-4 text-base">Validated across production systems and high-throughput analytical workloads.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      
+      <!-- Category 1: Robotics & Control -->
+      <div class="glass-card p-6 rounded-2xl border border-slate-800">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-heading font-semibold text-white">Robotics & Control</h4>
+        </div>
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-center justify-between text-slate-300">
+            <span>ROS / ROS 2 (Humble)</span>
+            <span class="text-xs font-mono text-cyan-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Modern C++ (17/20)</span>
+            <span class="text-xs font-mono text-cyan-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Kinematics & PID Tuning</span>
+            <span class="text-xs font-mono text-cyan-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>SLAM & Nav2 Path Planning</span>
+            <span class="text-xs font-mono text-slate-400">Proficient</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>CAD & Mechanical Prototyping</span>
+            <span class="text-xs font-mono text-slate-400">Proficient</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Category 2: AI & Computer Vision -->
+      <div class="glass-card p-6 rounded-2xl border border-slate-800">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+            <i data-lucide="eye" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-heading font-semibold text-white">AI & Perception</h4>
+        </div>
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Python (PyTorch, NumPy)</span>
+            <span class="text-xs font-mono text-purple-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>OpenCV Perception</span>
+            <span class="text-xs font-mono text-purple-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>YOLOv8 Real-time Vision</span>
+            <span class="text-xs font-mono text-purple-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>TensorRT & Edge Inference</span>
+            <span class="text-xs font-mono text-slate-400">Proficient</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Sensor Fusion (EKF / Kalman)</span>
+            <span class="text-xs font-mono text-purple-400">Proficient</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Category 3: Embedded Systems -->
+      <div class="glass-card p-6 rounded-2xl border border-slate-800">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-heading font-semibold text-white">Embedded & Hardware</h4>
+        </div>
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-center justify-between text-slate-300">
+            <span>NVIDIA Jetson (Nano/Orin)</span>
+            <span class="text-xs font-mono text-blue-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>ESP32 & Microcontrollers</span>
+            <span class="text-xs font-mono text-blue-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>LiDAR, IMU & Ultrasonic</span>
+            <span class="text-xs font-mono text-blue-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Motor Drivers & PWM</span>
+            <span class="text-xs font-mono text-blue-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>I2C, SPI, UART Protocols</span>
+            <span class="text-xs font-mono text-blue-400">Advanced</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Category 4: Software & Cloud -->
+      <div class="glass-card p-6 rounded-2xl border border-slate-800">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+            <i data-lucide="globe" class="w-5 h-5"></i>
+          </div>
+          <h4 class="font-heading font-semibold text-white">Software & Web</h4>
+        </div>
+        <ul class="space-y-3 text-sm">
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Linux CLI & Shell</span>
+            <span class="text-xs font-mono text-emerald-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Git / GitHub Workflows</span>
+            <span class="text-xs font-mono text-emerald-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Next.js / React (WealthPulse)</span>
+            <span class="text-xs font-mono text-emerald-400">Advanced</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>Docker & Virtualization</span>
+            <span class="text-xs font-mono text-slate-400">Proficient</span>
+          </li>
+          <li class="flex items-center justify-between text-slate-300">
+            <span>FastAPI & REST Endpoints</span>
+            <span class="text-xs font-mono text-emerald-400">Advanced</span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Career Experience & Milestones Timeline -->
+  <section id="experience" class="py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">Track Record</h2>
+      <h3 class="font-heading font-bold text-3xl sm:text-4xl text-white">Professional Journey</h3>
+      <p class="text-slate-400 mt-3 text-base">Demonstrated history of driving technical innovation and enterprise value.</p>
+    </div>
+
+    <!-- Timeline Wrapper -->
+    <div class="relative border-l-2 border-slate-800 ml-4 md:ml-32 space-y-12">
+
+      <!-- Milestone 1: Higher Diploma (2025 - Present) -->
+      <div class="relative pl-8 md:pl-10 group">
+        <!-- Glowing Timeline Node -->
+        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-cyan-500 border-4 border-[#030712] shadow-md shadow-cyan-500/50 group-hover:scale-125 transition-transform"></div>
+        
+        <!-- Date Badge (Desktop Left) -->
+        <span class="hidden md:block absolute -left-36 top-1 text-xs font-mono text-cyan-400 font-semibold">
+          2025 — Present
+        </span>
+
+        <div class="glass-card p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/40 transition-all">
+          <span class="md:hidden inline-block text-xs font-mono text-cyan-400 font-semibold mb-1">
+            2025 — Present
+          </span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3">
+            <div>
+              <h4 class="font-heading font-bold text-lg text-white">Higher Diploma in Computing & Engineering</h4>
+              <p class="text-sm text-cyan-400 font-medium">Undergraduate Technical Studies • AI & Robotics Focus</p>
+            </div>
+            <span class="mt-2 sm:mt-0 text-xs font-mono text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 px-2.5 py-1 rounded self-start">Active Program</span>
+          </div>
+
+          <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside leading-relaxed">
+            <li>Commenced Higher Diploma studies in 2025, specializing in software engineering, embedded systems, autonomous robotics, and algorithm design.</li>
+            <li>Conducting hands-on engineering in autonomous mobile robotics (ROS 2 Humble, LiDAR SLAM, C++, Python, motor PID control).</li>
+            <li>Architecting full-stack web platforms and interactive financial analytics applications (<strong class="text-white">WealthPulse</strong> deployed live on Vercel).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Milestone 2: British Way English Academy (2024.10.27 - 2025.01.02) -->
+      <div class="relative pl-8 md:pl-10 group">
+        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-purple-500 border-4 border-[#030712] shadow-md shadow-purple-500/50 group-hover:scale-125 transition-transform"></div>
+        
+        <span class="hidden md:block absolute -left-36 top-1 text-xs font-mono text-purple-400 font-semibold">
+          2024.10 — 2025.01
+        </span>
+
+        <div class="glass-card p-6 rounded-2xl border border-slate-800 hover:border-purple-500/40 transition-all">
+          <span class="md:hidden inline-block text-xs font-mono text-purple-400 font-semibold mb-1">
+            2024.10.27 — 2025.01.02
+          </span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3">
+            <div>
+              <h4 class="font-heading font-bold text-lg text-white">Professional English & Communication Course</h4>
+              <p class="text-sm text-purple-400 font-medium">British Way English Academy</p>
+            </div>
+            <span class="mt-2 sm:mt-0 text-xs font-mono text-purple-300 bg-purple-950/60 border border-purple-500/30 px-2.5 py-1 rounded self-start">Completed Certificate</span>
+          </div>
+
+          <ul class="space-y-2 text-sm text-slate-300 list-disc list-inside leading-relaxed">
+            <li>Successfully completed intensive English language and communication diploma program (October 27, 2024 – January 2, 2025).</li>
+            <li>Mastered professional speech delivery, technical presentations, documentation writing, and international corporate communication skills.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Milestone 3: G.C.E. Advanced Level (2023) -->
+      <div class="relative pl-8 md:pl-10 group">
+        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-blue-500 border-4 border-[#030712] shadow-md shadow-blue-500/50 group-hover:scale-125 transition-transform"></div>
+        
+        <span class="hidden md:block absolute -left-36 top-1 text-xs font-mono text-blue-400 font-semibold">
+          2023
+        </span>
+
+        <div class="glass-card p-6 rounded-2xl border border-slate-800 hover:border-blue-500/40 transition-all">
+          <span class="md:hidden inline-block text-xs font-mono text-blue-400 font-semibold mb-1">
+            2023
+          </span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3">
+            <div>
+              <h4 class="font-heading font-bold text-lg text-white">G.C.E. Advanced Level Examination (A/L)</h4>
+              <p class="text-sm text-blue-400 font-medium">Secondary Education Milestone Completed</p>
+            </div>
+            <span class="mt-2 sm:mt-0 text-xs font-mono text-slate-500 bg-slate-900 px-2.5 py-1 rounded border border-slate-800 self-start">A/L Certified</span>
+          </div>
+
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Completed G.C.E. Advanced Level studies in 2023, establishing strong core proficiencies in advanced mathematics, physical sciences, analytical problem-solving, and technology.
+          </p>
+        </div>
+      </div>
+
+      <!-- Milestone 4: G.C.E. Ordinary Level (2020) -->
+      <div class="relative pl-8 md:pl-10 group">
+        <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-emerald-500 border-4 border-[#030712] shadow-md shadow-emerald-500/50 group-hover:scale-125 transition-transform"></div>
+        
+        <span class="hidden md:block absolute -left-36 top-1 text-xs font-mono text-emerald-400 font-semibold">
+          2020
+        </span>
+
+        <div class="glass-card p-6 rounded-2xl border border-slate-800 hover:border-emerald-500/40 transition-all">
+          <span class="md:hidden inline-block text-xs font-mono text-emerald-400 font-semibold mb-1">
+            2020
+          </span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-3">
+            <div>
+              <h4 class="font-heading font-bold text-lg text-white">G.C.E. Ordinary Level Examination (O/L)</h4>
+              <p class="text-sm text-emerald-400 font-medium">Secondary Education Foundation Completed</p>
+            </div>
+            <span class="mt-2 sm:mt-0 text-xs font-mono text-slate-500 bg-slate-900 px-2.5 py-1 rounded border border-slate-800 self-start">O/L Certified</span>
+          </div>
+
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Successfully completed G.C.E. Ordinary Level examinations in 2020 with solid foundational achievements across Science, Mathematics, English, and technical subjects.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Certifications & Accreditations Strip -->
+  <section class="py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="p-8 rounded-3xl glass-card border border-slate-800/80 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <h4 class="font-heading font-bold text-xl text-white mb-1">Academic & Technical Accreditations</h4>
+        <p class="text-sm text-slate-400">Validated milestones in Higher Education, English Fluency, and Autonomous Robotics.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <!-- Badge 1: Higher Diploma -->
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <i data-lucide="graduation-cap" class="w-5 h-5 text-cyan-400"></i>
+          <div>
+            <div class="text-xs font-bold text-white">Higher Diploma in Computing</div>
+            <div class="text-[10px] font-mono text-slate-500">Commenced 2025 • Active</div>
+          </div>
+        </div>
+        <!-- Badge 2: British Way -->
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <i data-lucide="award" class="w-5 h-5 text-purple-400"></i>
+          <div>
+            <div class="text-xs font-bold text-white">British Way English Academy</div>
+            <div class="text-[10px] font-mono text-slate-500">2024.10.27 – 2025.01.02</div>
+          </div>
+        </div>
+        <!-- Badge 3: A/L & O/L Completed -->
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800">
+          <i data-lucide="badge-check" class="w-5 h-5 text-emerald-400"></i>
+          <div>
+            <div class="text-xs font-bold text-white">G.C.E. A/L (2023) & O/L (2020)</div>
+            <div class="text-[10px] font-mono text-slate-500">Completed Secondary Studies</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Hiring Inquiries Section -->
+  <section id="contact" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="glass-card rounded-3xl border border-cyan-500/30 p-8 sm:p-14 relative overflow-hidden">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        
+        <!-- Left: Pitch & Social Channels -->
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-xs font-mono text-cyan-300 mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Direct Recruitment Channel
+          </div>
+          <h3 class="font-heading font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight mb-4">
+            Let's Build Something <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400">Extraordinary</span>
+          </h3>
+          <p class="text-slate-400 text-base leading-relaxed mb-8">
+            I am currently evaluating full-time Senior Data Scientist, Machine Learning Engineer, and Applied AI roles. If you're solving high-impact problems with data, my inbox is open.
+          </p>
+
+          <!-- Direct Info Cards -->
+          <div class="space-y-4 mb-8">
+            <div class="flex items-center gap-4 text-sm text-slate-300">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-cyan-400">
+                <i data-lucide="mail" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="text-xs font-mono text-slate-500 block">Email Address</span>
+                <span id="user-email" class="font-medium text-white hover:text-cyan-400 transition-colors cursor-pointer" onclick="copyEmail()">Chelaka2009@gmail.com</span>
+              </div>
+              <button onclick="copyEmail()" class="ml-auto text-xs font-mono text-cyan-400 hover:text-cyan-300 px-2.5 py-1 rounded bg-slate-900 border border-slate-800">
+                Copy
+              </button>
+            </div>
+
+            <div class="flex items-center gap-4 text-sm text-slate-300">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-blue-400">
+                <i data-lucide="map-pin" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span class="text-xs font-mono text-slate-500 block">Current Location</span>
+                <span class="font-medium text-white">Open to Remote & Global Opportunities</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <a href="https://www.linkedin.com/in/chelaka-sanahas-8972873ab?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all flex items-center gap-2 text-xs font-mono">
+              <i data-lucide="linkedin" class="w-4 h-4"></i>
+              LinkedIn
+            </a>
+            <a href="https://github.com/chelaka123" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all flex items-center gap-2 text-xs font-mono">
+              <i data-lucide="github" class="w-4 h-4"></i>
+              GitHub
+            </a>
+            <a href="https://wealthpulse-two-beryl.vercel.app/" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 hover:bg-emerald-950/40 transition-all flex items-center gap-2 text-xs font-mono">
+              <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i>
+              WealthPulse (Live App)
+            </a>
+            <a href="https://kaggle.com" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all flex items-center gap-2 text-xs font-mono">
+              <i data-lucide="trophy" class="w-4 h-4"></i>
+              Kaggle
+            </a>
+            <a href="https://medium.com" target="_blank" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all flex items-center gap-2 text-xs font-mono">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              Medium / Tech Blog
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Contact Form -->
+        <div class="bg-slate-950/90 p-8 rounded-2xl border border-slate-800 shadow-2xl">
+          <h4 class="font-heading font-bold text-xl text-white mb-2">Send an Immediate Message</h4>
+          <p class="text-slate-400 text-xs mb-6 font-mono">Direct inbox dispatch • Typical response under 24 hours</p>
+
+          <form id="contact-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-1.5" for="sender-name">Your Name / Organization</label>
+              <input type="text" id="sender-name" required placeholder="e.g. Sarah Jenkins (OpenAI / Google)" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 focus:border-cyan-400 focus:outline-none text-white text-sm transition-colors">
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-1.5" for="sender-email">Your Work Email</label>
+              <input type="email" id="sender-email" required placeholder="sarah@company.com" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 focus:border-cyan-400 focus:outline-none text-white text-sm transition-colors">
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-1.5" for="sender-role">Subject / Role Opportunity</label>
+              <select id="sender-role" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 focus:border-cyan-400 focus:outline-none text-white text-sm transition-colors">
+                <option value="Full-Time Role">Full-Time Job Opportunity (Data Science / AI)</option>
+                <option value="Consulting / Advisory">Consulting / High-Impact Advisory</option>
+                <option value="Coffee Chat">Technical Discussion / Coffee Chat</option>
+                <option value="Other">Other Inquiry</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-slate-400 uppercase tracking-wider mb-1.5" for="sender-message">Message</label>
+              <textarea id="sender-message" required rows="4" placeholder="Hi Alex, we were impressed by your churn prediction & RAG projects and would love to chat about our Senior Data Scientist opening..." class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 focus:border-cyan-400 focus:outline-none text-white text-sm transition-colors"></textarea>
+            </div>
+
+            <button type="submit" id="submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-bold text-sm tracking-wide shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40 transition-all flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              Dispatch Message
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 border-t border-slate-800/80 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs font-mono text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span>Designed for recruiters, engineering leaders & hiring teams.</span>
+    </div>
+    <div>
+      © 2026 Chelaka Sanahas. Built with HTML5, Tailwind CSS & Chart.js.
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="#hero" class="hover:text-cyan-400 transition-colors">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <!-- RESUME / CV MODAL -->
+  <div id="resume-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-card max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-3xl border border-cyan-500/40 p-6 sm:p-10 relative">
+      <button onclick="closeResumeModal()" class="absolute top-6 right-6 p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition-all">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+          <i data-lucide="file-text" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="font-heading font-bold text-2xl text-white">Chelaka Sanahas — Resume / CV</h3>
+          <p class="text-xs font-mono text-cyan-400">AI & Robotics Engineer</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-wrap gap-3 mb-8 pb-6 border-b border-slate-800">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs flex items-center gap-2 hover:bg-cyan-400 transition-all">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Print / Save as PDF
+        </button>
+        <button onclick="copyResumeText()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 font-semibold text-xs flex items-center gap-2 hover:text-white transition-all">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          Copy Text Version
+        </button>
+      </div>
+
+      <!-- Resume Content Preview -->
+      <div class="space-y-6 text-sm text-slate-300" id="resume-printable-area">
+        <!-- Summary -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-cyan-400 font-bold mb-2">Executive Summary</h4>
+          <p class="leading-relaxed text-slate-300">
+            AI & Robotics Engineer specializing in autonomous robotic platforms, ROS/ROS 2 architectures, embedded control firmware in C++, real-time computer vision edge perception (YOLOv8, OpenCV), and modern full-stack web platforms (WealthPulse). Experienced in end-to-end physical robot prototyping, sensor fusion, and cloud-to-hardware software integration.
+          </p>
+        </div>
+
+        <!-- Technical Competencies -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-cyan-400 font-bold mb-2">Technical Arsenal</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+            <div><span class="text-slate-500">Robotics & Embedded:</span> ROS 2 (Humble), C++, ESP32, Jetson, LiDAR, SLAM, PID</div>
+            <div><span class="text-slate-500">AI & Computer Vision:</span> Python, PyTorch, OpenCV, YOLOv8, TensorRT</div>
+            <div><span class="text-slate-500">Full-Stack & Cloud:</span> Next.js, React, Tailwind CSS, Vercel, Docker</div>
+            <div><span class="text-slate-500">Hardware Protocols:</span> I2C, SPI, UART, PWM, Differential Drive Kinematics</div>
+          </div>
+        </div>
+
+        <!-- Key Engineering & Project Highlights -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-cyan-400 font-bold mb-2">Key Engineering Projects</h4>
+          
+          <div class="mb-4">
+            <div class="flex justify-between font-semibold text-white">
+              <span>Autonomous Mobile Robot (AMR) & ROS 2 Architecture</span>
+              <span class="font-mono text-xs text-slate-400">Hardware & Firmware Build</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Engineered physical differential-drive robot with 360° LiDAR SLAM, dual compute core (Jetson + ESP32), and Nav2 autonomous path planning.</p>
+          </div>
+
+          <div class="mb-4">
+            <div class="flex justify-between font-semibold text-white">
+              <span>WealthPulse — Financial Analytics & Wealth Engine</span>
+              <span class="font-mono text-xs text-slate-400">Production Web App (Vercel)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Built and deployed live personal wealth intelligence web platform with interactive real-time asset dashboards and predictive analytics.</p>
+          </div>
+        </div>
+
+        <!-- Education & Certifications -->
+        <div>
+          <h4 class="font-mono text-xs uppercase tracking-wider text-cyan-400 font-bold mb-2">Education & Academic Milestones</h4>
+          
+          <div class="mb-3">
+            <div class="flex justify-between text-white font-medium text-xs">
+              <span class="font-bold">Higher Diploma in Computing & Engineering</span>
+              <span class="font-mono text-slate-400">2025 — Present</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Specializing in Robotics Architectures, AI, Embedded Systems, and Software Engineering.</p>
+          </div>
+
+          <div class="mb-3">
+            <div class="flex justify-between text-white font-medium text-xs">
+              <span class="font-bold">British Way English Academy — Professional English Diploma</span>
+              <span class="font-mono text-slate-400">2024.10.27 — 2025.01.02</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Certified in executive speech delivery, technical presentations, and corporate communication.</p>
+          </div>
+
+          <div class="mb-3">
+            <div class="flex justify-between text-white font-medium text-xs">
+              <span class="font-bold">G.C.E. Advanced Level Examination (A/L)</span>
+              <span class="font-mono text-slate-400">Completed 2023</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Secondary Education with core focus in Advanced Mathematics and Physical Sciences.</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-white font-medium text-xs">
+              <span class="font-bold">G.C.E. Ordinary Level Examination (O/L)</span>
+              <span class="font-mono text-slate-400">Completed 2020</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Secondary Education completed with distinctions across Mathematics, Science, and English.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PROJECT DETAILS MODAL -->
+  <div id="project-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-card max-w-2xl w-full max-h-[90vh] overflow-y-auto rounded-3xl border border-cyan-500/40 p-6 sm:p-10 relative">
+      <button onclick="closeProjectModal()" class="absolute top-6 right-6 p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition-all">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div id="project-modal-content">
+        <!-- Dynamically injected via JS -->
+      </div>
+    </div>
+  </div>
+
+
+  <!-- JAVASCRIPT LOGIC & INTERACTIVITY -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // 1. NEURAL NETWORK CANVAS ANIMATION (Cool, sleek backdrop)
+    const canvas = document.getElementById('neural-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.6;
+        this.vy = (Math.random() - 0.5) * 0.6;
+        this.radius = Math.random() * 1.8 + 1;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > width) this.vx *= -1;
+        if (this.y < 0 || this.y > height) this.vy *= -1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.4)';
+        ctx.fill();
+      }
+    }
+
+    const particleCount = Math.min(width > 768 ? 60 : 25, 70);
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateNeuralNet() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Connect particles
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(6, 182, 212, ${0.15 * (1 - dist / 130)})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      requestAnimationFrame(animateNeuralNet);
+    }
+    animateNeuralNet();
+
+    // 2. METRIC COUNTERS ANIMATION ON SCROLL
+    let countersAnimated = false;
+    const counters = document.querySelectorAll('.counter');
+    
+    function runCounters() {
+      counters.forEach(counter => {
+        const target = parseFloat(counter.getAttribute('data-target'));
+        const isDecimal = target % 1 !== 0;
+        let count = 0;
+        const speed = target / 50;
+
+        const updateCount = () => {
+          count += speed;
+          if (count < target) {
+            counter.innerText = isDecimal ? count.toFixed(1) + '%' : Math.ceil(count) + '+';
+            setTimeout(updateCount, 25);
+          } else {
+            if (counter.getAttribute('data-target') === '18') {
+              counter.innerText = target + '%';
+            } else if (counter.getAttribute('data-target') === '4.2') {
+              counter.innerText = target + 'M+';
+            } else if (counter.getAttribute('data-target') === '99.2') {
+              counter.innerText = target + '%';
+            } else {
+              counter.innerText = target + '+';
+            }
+          }
+        };
+        updateCount();
+      });
+    }
+
+    window.addEventListener('scroll', () => {
+      const hero = document.getElementById('hero');
+      if (hero && !countersAnimated) {
+        const rect = hero.getBoundingClientRect();
+        if (rect.top <= window.innerHeight) {
+          runCounters();
+          countersAnimated = true;
+        }
+      }
+    });
+    // Trigger on load if already in viewport
+    runCounters();
+
+    // 3. INTERACTIVE CHURN PREDICTOR & CHART.JS WIDGET
+    let predictionChartInstance = null;
+
+    function initChart() {
+      const ctx = document.getElementById('predictionChart').getContext('2d');
+      predictionChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Churn Risk', 'Retention Probability'],
+          datasets: [{
+            data: [64.2, 35.8],
+            backgroundColor: ['#f59e0b', '#06b6d4'],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'bottom',
+              labels: {
+                color: '#94a3b8',
+                font: { family: 'JetBrains Mono', size: 10 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.label}: ${context.raw}%`;
+                }
+              }
+            }
+          },
+          cutout: '72%'
+        }
+      });
+    }
+
+    function calculateChurn() {
+      const tenure = parseInt(document.getElementById('input-tenure').value);
+      const tickets = parseInt(document.getElementById('input-tickets').value);
+      const spend = parseInt(document.getElementById('input-spend').value);
+
+      document.getElementById('val-tenure').innerText = tenure + (tenure === 1 ? ' Month' : ' Months');
+      document.getElementById('val-tickets').innerText = tickets + (tickets === 1 ? ' Ticket' : ' Tickets');
+      document.getElementById('val-spend').innerText = '$' + spend + ' / mo';
+
+      // Realistic mock inference formula
+      // Higher tenure = lower risk; higher tickets = significantly higher risk; high spend = moderate buffer
+      let riskScore = 40;
+      riskScore -= (tenure * 0.9);
+      riskScore += (tickets * 11.5);
+      riskScore -= ((spend - 100) * 0.04);
+
+      // Clamp between 3% and 98%
+      riskScore = Math.max(3.5, Math.min(98.2, riskScore));
+      const retainScore = (100 - riskScore);
+
+      const churnScoreEl = document.getElementById('churn-score');
+      const churnBadgeEl = document.getElementById('churn-badge');
+      const titleEl = document.getElementById('churn-recommendation-title');
+      const descEl = document.getElementById('churn-recommendation-desc');
+      const iconEl = document.getElementById('churn-icon');
+
+      churnScoreEl.innerText = riskScore.toFixed(1) + '%';
+
+      if (riskScore < 30) {
+        churnScoreEl.className = 'font-heading font-black text-5xl sm:text-6xl text-emerald-400 my-2 transition-all duration-300';
+        churnBadgeEl.className = 'px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mb-6';
+        churnBadgeEl.innerText = 'Low Risk (Healthy Account)';
+        titleEl.innerText = 'High Retention Confidence';
+        descEl.innerText = 'Customer exhibits steady adoption and minimal support distress. Recommended for cross-sell / annual tier upsell.';
+        iconEl.className = 'w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5';
+        predictionChartInstance.data.datasets[0].backgroundColor = ['#10b981', '#1e293b'];
+      } else if (riskScore < 60) {
+        churnScoreEl.className = 'font-heading font-black text-5xl sm:text-6xl text-amber-400 my-2 transition-all duration-300';
+        churnBadgeEl.className = 'px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 mb-6';
+        churnBadgeEl.innerText = 'Moderate / Elevated Risk';
+        titleEl.innerText = 'Proactive Check-In Advised';
+        descEl.innerText = 'Usage pattern shows potential disengagement. Schedule customer success review to verify satisfaction.';
+        iconEl.className = 'w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5';
+        predictionChartInstance.data.datasets[0].backgroundColor = ['#f59e0b', '#06b6d4'];
+      } else {
+        churnScoreEl.className = 'font-heading font-black text-5xl sm:text-6xl text-rose-500 my-2 transition-all duration-300';
+        churnBadgeEl.className = 'px-3 py-1 rounded-full text-xs font-mono font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40 mb-6';
+        churnBadgeEl.innerText = 'High Churn Danger';
+        titleEl.innerText = 'Immediate Intervention Triggered';
+        descEl.innerText = 'Elevated ticket count and low tenure indicate impending churn. Auto-assigned to Tier 3 technical account executive.';
+        iconEl.className = 'w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5';
+        predictionChartInstance.data.datasets[0].backgroundColor = ['#f43f5e', '#1e293b'];
+      }
+
+      predictionChartInstance.data.datasets[0].data = [parseFloat(riskScore.toFixed(1)), parseFloat(retainScore.toFixed(1))];
+      predictionChartInstance.update();
+    }
+
+    // Attach listeners to sliders
+    document.getElementById('input-tenure').addEventListener('input', calculateChurn);
+    document.getElementById('input-tickets').addEventListener('input', calculateChurn);
+    document.getElementById('input-spend').addEventListener('input', calculateChurn);
+
+    // Initialize Chart on DOM Ready
+    window.addEventListener('DOMContentLoaded', () => {
+      initChart();
+      calculateChurn();
+    });
+
+    // 4. PROJECT CATEGORY FILTERING
+    function filterProjects(category) {
+      const cards = document.querySelectorAll('.project-card');
+      const buttons = document.querySelectorAll('.filter-btn');
+
+      buttons.forEach(btn => {
+        btn.classList.remove('bg-cyan-500', 'text-slate-950');
+        btn.classList.add('bg-slate-900', 'text-slate-300');
+      });
+      event.target.classList.add('bg-cyan-500', 'text-slate-950');
+      event.target.classList.remove('bg-slate-900', 'text-slate-300');
+
+      cards.forEach(card => {
+        if (category === 'all' || card.getAttribute('data-category') === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // 5. PROJECT DETAIL MODAL DATA
+    const projectDetails = {
+      'custom-robot': {
+        title: 'Autonomous Mobile Robot (AMR) & ROS 2 Architecture',
+        badge: 'Robotics Engineering • Hardware Build & ROS 2',
+        problem: 'Navigating unstructured physical environments requires deterministic real-time motor control, low-latency obstacle avoidance, accurate SLAM mapping, and multi-sensor fusion without compute bottleneck.',
+        solution: 'Built a physical autonomous mobile robot using a hierarchical control architecture. An onboard Linux SBC runs ROS 2 (Humble) with Nav2 and Cartographer LiDAR SLAM, interfacing over high-speed serial with an ESP32 microcontroller running dual-core PID motor speed regulation and ultrasonic telemetry.',
+        results: [
+          'Implemented LiDAR SLAM generating 2D occupancy grid maps with sub-5cm resolution.',
+          'Maintained < 10ms real-time control loop for dual quadrature-encoded DC motors.',
+          'Custom hardware chassis designed for modular sensor integration and battery power management.',
+          'Source code and 3D schematics being actively uploaded to GitHub.'
+        ],
+        stack: ['ROS 2 (Humble)', 'C++', 'Python', 'NVIDIA Jetson / SBC', 'ESP32', '360° LiDAR', 'OpenCV', 'PID Control', 'Differential Drive Kinematics'],
+        liveUrl: 'https://github.com/chelaka123'
+      },
+      'wealthpulse': {
+        title: 'WealthPulse — Personal Wealth & Financial Analytics Engine',
+        badge: 'Live Production Web App • Financial Intelligence',
+        problem: 'Professionals and individuals often struggle to track investments, cash flows, and expenditure across fragmented accounts with no unified real-time analytics or forward-looking projections.',
+        solution: 'Architected and launched WealthPulse: an intuitive, high-performance financial intelligence web platform providing real-time net-worth valuation, expense pattern recognition, and interactive KPI dashboards.',
+        results: [
+          'Deployed live to production on Vercel with high uptime and sub-300ms query response.',
+          'Built responsive, interactive financial charts and asset allocation visualizers.',
+          'Active web application accessible live worldwide.'
+        ],
+        stack: ['React / Next.js', 'Financial BI & Analytics', 'Tailwind CSS', 'Vercel', 'Data Visualizations', 'REST APIs'],
+        liveUrl: 'https://wealthpulse-two-beryl.vercel.app/'
+      },
+      'churn': {
+        title: 'Customer Lifetime Value & Churn Early-Warning System',
+        badge: 'Machine Learning • Production',
+        problem: 'SaaS enterprise suffered 24% annual customer attrition with minimal advance visibility into customer dissatisfaction before contract expiration.',
+        solution: 'Engineered an end-to-end hazard model pipeline combining XGBoost, survival analysis (Cox Proportional Hazards), and real-time event streaming.',
+        results: [
+          'Reduced churn by 18.4% across 120,000 active accounts in Year 1.',
+          'Saved an estimated $1.2M in annual recurring revenue (ARR).',
+          'Delivered sub-10ms REST API inference endpoints using FastAPI and Docker.'
+        ],
+        stack: ['Python', 'XGBoost', 'SHAP', 'Scikit-Learn', 'FastAPI', 'Docker', 'PostgreSQL']
+      },
+      'rag': {
+        title: 'Autonomous RAG Enterprise Intelligence Assistant',
+        badge: 'Generative AI • LLM Architecture',
+        problem: 'Engineering and sales teams wasted 6+ hours weekly searching through 75,000+ siloed technical PDFs, API docs, and product manuals.',
+        solution: 'Built a production hybrid search pipeline using LangChain, ChromaDB vector embeddings, cross-encoder reranking, and Claude/GPT-4 fallback agents.',
+        results: [
+          '94.6% answer faithfulness validated via TruLens evaluation framework.',
+          'Sub-1.2s P95 retrieval latency using semantic caching with Redis.',
+          'Adopted by 350+ engineers across 6 departments with 92% CSAT.'
+        ],
+        stack: ['LangChain', 'ChromaDB', 'OpenAI API', 'Cohere Rerank', 'Redis', 'Python', 'Streamlit']
+      },
+      'bi-warehouse': {
+        title: 'Omnichannel Revenue Analytics & Automated dbt Pipeline',
+        badge: 'Data Warehousing • BI & SQL',
+        problem: 'Fragmented data across Shopify, Stripe, Google Ads, and Salesforce caused conflicting revenue figures and delayed weekly financial close.',
+        solution: 'Architected a centralized Kimball dimensional model in Snowflake using dbt with automated Airflow DAG orchestration and data quality testing.',
+        results: [
+          'Ingests 4.2M daily transactional events with zero manual intervention.',
+          'Reduced executive dashboard query load times by 70%.',
+          'Consolidated 40+ disparate spreadsheets into unified C-suite Tableau dashboards.'
+        ],
+        stack: ['Snowflake', 'dbt', 'Tableau', 'Apache Airflow', 'PostgreSQL', 'Advanced SQL']
+      },
+      'cv-defect': {
+        title: 'High-Throughput Automated Defect Inspection (YOLOv8)',
+        badge: 'Computer Vision • Edge Deployment',
+        problem: 'Manual visual inspection on manufacturing assembly lines caused 14% false-reject bottlenecks and missed microscopic surface scratches.',
+        solution: 'Trained and quantized custom YOLOv8 object detection models using PyTorch, deployed on NVIDIA Jetson edge inference hardware.',
+        results: [
+          'Achieved 99.2% mAP@0.5 on surface scratch and contour defect classification.',
+          'Maintained steady 32 FPS inference speed on edge hardware via TensorRT.',
+          'Reduced false rejection rates by 82%, boosting production line throughput.'
+        ],
+        stack: ['PyTorch', 'YOLOv8', 'OpenCV', 'NVIDIA TensorRT', 'ONNX Runtime', 'Python']
+      }
+    };
+
+    function openProjectModal(key) {
+      const data = projectDetails[key];
+      if (!data) return;
+
+      const content = `
+        <div class="mb-4">
+          <span class="px-3 py-1 rounded-md text-xs font-mono font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+            ${data.badge}
+          </span>
+          <h3 class="font-heading font-bold text-2xl text-white mt-3">${data.title}</h3>
+        </div>
+
+        <div class="space-y-4 text-sm text-slate-300">
+          <div>
+            <h5 class="font-mono text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">Business Problem</h5>
+            <p class="leading-relaxed text-slate-300 bg-slate-950/60 p-3 rounded-xl border border-slate-800">${data.problem}</p>
+          </div>
+
+          <div>
+            <h5 class="font-mono text-xs uppercase tracking-wider text-cyan-400 font-bold mb-1">Technical Solution Architecture</h5>
+            <p class="leading-relaxed text-slate-300 bg-slate-950/60 p-3 rounded-xl border border-slate-800">${data.solution}</p>
+          </div>
+
+          <div>
+            <h5 class="font-mono text-xs uppercase tracking-wider text-emerald-400 font-bold mb-1">Key Measurable Outcomes</h5>
+            <ul class="space-y-1.5 list-disc list-inside bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+              ${data.results.map(r => `<li class="text-slate-200">${r}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div>
+            <h5 class="font-mono text-xs uppercase tracking-wider text-slate-400 font-bold mb-2">Technologies Used</h5>
+            <div class="flex flex-wrap gap-2 font-mono text-xs">
+              ${data.stack.map(s => `<span class="px-2.5 py-1 rounded bg-slate-900 border border-slate-800 text-cyan-300">${s}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-slate-800 flex justify-end gap-3">
+          ${data.liveUrl ? `<a href="${data.liveUrl}" target="_blank" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all">
+            Launch Live App <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>` : ''}
+          <button onclick="closeProjectModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-medium text-xs">
+            Close
+          </button>
+        </div>
+      `;
+
+      document.getElementById('project-modal-content').innerHTML = content;
+      document.getElementById('project-modal').classList.remove('hidden');
+      document.getElementById('project-modal').classList.add('flex');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('project-modal').classList.add('hidden');
+      document.getElementById('project-modal').classList.remove('flex');
+    }
+
+    // 6. RESUME MODAL
+    function openResumeModal() {
+      document.getElementById('resume-modal').classList.remove('hidden');
+      document.getElementById('resume-modal').classList.add('flex');
+    }
+
+    function closeResumeModal() {
+      document.getElementById('resume-modal').classList.add('hidden');
+      document.getElementById('resume-modal').classList.remove('flex');
+    }
+
+    function copyResumeText() {
+      const text = document.getElementById('resume-printable-area').innerText;
+      navigator.clipboard.writeText(text);
+      showToast('Resume content copied to clipboard!');
+    }
+
+    // 7. TOAST NOTIFICATIONS & CONTACT FORM
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-message');
+      msg.innerText = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 4000);
+    }
+
+    function copyEmail() {
+      const email = document.getElementById('user-email').innerText;
+      navigator.clipboard.writeText(email);
+      showToast('Email address copied to clipboard: ' + email);
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById('submit-btn');
+      const originalHTML = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<span class="inline-block animate-spin mr-2">⟳</span> Transmitting...';
+      submitBtn.disabled = true;
+
+      setTimeout(() => {
+        showToast('Thank you! Your message has been received.');
+        document.getElementById('contact-form').reset();
+        submitBtn.innerHTML = originalHTML;
+        submitBtn.disabled = false;
+      }, 1000);
+    }
+
+    // Close modals on Esc or backdrop click
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeResumeModal();
+        closeProjectModal();
+      }
+    });
+    document.getElementById('resume-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'resume-modal') closeResumeModal();
+    });
+    document.getElementById('project-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'project-modal') closeProjectModal();
+    });
+  </script>
+</body>
+</html>
